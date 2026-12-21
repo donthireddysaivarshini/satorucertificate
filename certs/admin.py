@@ -65,8 +65,8 @@ class TemplateForm(forms.ModelForm):
         model = Template
         fields = ["name", "image", "default_font", "cert_no_format", "resolution",
                   "email_subject", "email_body", "notes"]
-        widgets = {"email_body": forms.Textarea(attrs={"rows": 12, "style": "width:40em"}),
-                   "email_subject": forms.TextInput(attrs={"style": "width:40em"})}
+        widgets = {"email_body": forms.Textarea(attrs={"rows": 12, "style": "width:40em;font-family:Arial,Helvetica,sans-serif;font-size:14px"}),
+                   "email_subject": forms.TextInput(attrs={"style": "width:40em;font-family:Arial,Helvetica,sans-serif;font-size:14px"})}
 
     def __init__(self, *a, **kw):
         super().__init__(*a, **kw)
@@ -239,9 +239,9 @@ class BatchForm(forms.ModelForm):
         model = Batch
         fields = ["title", "template", "sheet", "approver", "cert_no_format", "cert_no_start",
                   "email_subject", "email_body", "from_name", "reply_to"]
-        widgets = {"email_body": forms.Textarea(attrs={"rows": 10, "style": "width:40em",
+        widgets = {"email_body": forms.Textarea(attrs={"rows": 10, "style": "width:40em;font-family:Arial,Helvetica,sans-serif;font-size:14px",
                                                        "placeholder": "Leave blank to use the template's email"}),
-                   "email_subject": forms.TextInput(attrs={"style": "width:40em",
+                   "email_subject": forms.TextInput(attrs={"style": "width:40em;font-family:Arial,Helvetica,sans-serif;font-size:14px",
                                                            "placeholder": "Leave blank to use the template's subject"}),
                    "cert_no_format": forms.TextInput(attrs={"placeholder": "Leave blank to use the template's format"})}
         labels = {"cert_no_start": "Number from"}

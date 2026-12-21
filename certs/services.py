@@ -15,10 +15,11 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from django.core.mail import EmailMessage, get_connection, send_mail
+from django.core.mail import EmailMessage, EmailMultiAlternatives, get_connection, send_mail
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import escape
 
 from . import render as R
 from . import sheets
@@ -326,19 +327,40 @@ def retry_failed(batch, user):
     batch.log(user, "Retrying failed emails", f"{n} queued")
 
 
+def _plain_to_html(text):
+    """Render plain email text as clean standard sans-serif HTML with clickable links."""
+    parts = []
+    pos = 0
+    for m in re.finditer(r"https?://[^\s<>\"']+", text or ""):
+        parts.append(escape(text[pos:m.start()]))
+        url = escape(m.group(0))
+        parts.append(f'<a href="{url}" style="color:#1a73e8;text-decoration:none">{url}</a>')
+        pos = m.end()
+    parts.append(escape((text or "")[pos:]))
+    html_body = "".join(parts).replace("\r\n", "\n").replace("\n", "<br>\n")
+    return (
+        '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;'
+        'line-height:1.55;color:#222222;">'
+        f"{html_body}"
+        "</div>"
+    )
+
+
 def build_email(cert, to=None, test=False):
     batch = cert.batch
     vals = cert_values(cert, batch)
     subject = R.fill(subject_of(batch), vals)
+    body_text = R.fill(body_of(batch), vals)
     from_name = batch.from_name or settings.ORG_NAME
     from_addr = settings.DEFAULT_FROM_EMAIL
-    msg = EmailMessage(
+    msg = EmailMultiAlternatives(
         subject=f"[TEST → {cert.email}] {subject}" if test else subject,
-        body=R.fill(body_of(batch), vals),
+        body=body_text,
         from_email=f"{from_name} <{from_addr}>" if from_name else from_addr,
         to=[to or cert.email],
         reply_to=[batch.reply_to] if batch.reply_to else None,
     )
+    msg.attach_alternative(_plain_to_html(body_text), "text/html")
     with cert.pdf.open("rb") as fh:
         msg.attach(cert.filename or "certificate.pdf", fh.read(), "application/pdf")
     return msg
