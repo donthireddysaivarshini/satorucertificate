@@ -150,10 +150,10 @@ Kanagala Sai Charan
 Director & Founder, Satoru Foundation
 +91 99594 85500 | office@satorufoundation.org"""
 
-COMPLETION_SUBJECT = "Your Certificate of Completion: Geriatric Care Workshop conducted by Satoru Foundation"
+COMPLETION_SUBJECT = "Your Certificate of Completion: Gerontology Workshop conducted by Satoru Foundation"
 COMPLETION_BODY = """Dear Student,
 
-Congratulations! Thank you for actively participating in all three sessions of the Geriatric Care Foundation Training Workshop conducted by the Satoru Foundation, and for completing the assessments and feedback.
+Congratulations! Thank you for actively participating in all three sessions of the Gerontology Workshop conducted by the Satoru Foundation, and for completing the assessments and feedback.
 
 Please find attached your Certificate of Completion in recognition of your dedication and successful completion of the programme.
 
@@ -253,7 +253,9 @@ User = get_user_model()
 admin_user = User.objects.filter(username="admin").first() or User.objects.filter(is_superuser=True).first()
 approver_user = User.objects.filter(username="approver").first()
 
-batch_title = "Training Workshop: Geriatric Care - St. Francis College for Women (Completion)"
+batch_title = "Gerontology Workshop - St. Francis College for Women (Completion)"
+# Clean up previous title if script was already run once
+Batch.objects.filter(title="Training Workshop: Geriatric Care - St. Francis College for Women (Completion)").update(title=batch_title)
 batch = Batch.objects.filter(title=batch_title).first()
 if not batch:
     batch = Batch.objects.create(
